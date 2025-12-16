@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+            background-color: black;
+            color: aliceblue;
+        }
+
+        div {
+            text-align: center;
+            font-size: 2em;
+            margin: 10px;
+        }
+
+        #tiempo_restante {
+            font-size: 1.5em;
+        }
+
+        .container {
+            background-color: rgb(0, 156, 86);
+            padding: 30px;
+            border-radius: 10px;
+        }
+
+        #juego {
+            padding: 10px;
+            background-color: rgba(0, 111, 0, 0.742);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div>Haz click en las dirferencias de la imagen de la derecha</div>
+    <div>Tiempo restante: <span id="tiempo_restante"></span></div>
+    <div class="container">
+        <canvas id="juego" width="800" height="400"></canvas>
+    </div>
+    <div id="consola"></div>
+    <script src="jquery.js"></script>
+    <script>
+
+        /** @type {HTMLCanvasElement} */
+        let canvas = document.getElementById("juego")
+        let ctx = canvas.getContext("2d")
+
+        let imagen_izquierda = new Image()
+        let imagen_derecha = new Image()
+        let imagen_nueva = new Image()
+        let imagen_nueva_distinta = new Image()
+
+        let tiempo = 10
+        let diferencias = 4
+        let cont_dif_nueva = 1
+
+        let nivel_2 = false
+
+        let diferencia_1 = false
+        let diferencia_2 = false
+        let diferencia_3 = false
+        let diferencia_4 = false
+        let diferencia_nueva = false
+
+        imagen_izquierda.src = "imagen_original_1.jpg"
+        imagen_derecha.src = "imagen_diferencias_1.jpg"
+        imagen_nueva.src = "imagen_nueva_1.jpg"
+        imagen_nueva_distinta.src = "imagen_nueva_diferencias_1.jpg"
+
+        function dibujar() {
+            ctx.drawImage(imagen_izquierda, 0, 0, 400, 400)
+            ctx.drawImage(imagen_derecha, 410, 0, 400, 400)
+        }
+
+        function dibujar2() {
+            ctx.drawImage(imagen_nueva, 0, 0, 400, 400)
+            ctx.drawImage(imagen_nueva_distinta, 410, 0, 400, 400)
+        }
+        //Asi decimos que hacer cuando se descargue la imagen
+        imagen_izquierda.onload = function () {
+            dibujar()
+        }
+        imagen_derecha.onload = function () {
+            dibujar()
+        }
+
+
+
+        //Para usar JQuery se usa el simbolo del $
+        $("#juego").click(function (e) {
+            //Con esa formula jquery detecta donde se da clic en la pantalla
+            let x = e.pageX - $("#juego").offset().left
+            let y = e.pageY - $("#juego").offset().top
+            x = Math.ceil(x) //Redondea el valor de X
+            y = Math.ceil(y) //Redondea el valor de Y
+            $("#consola").html("click en x: " + x + " valor de y: " + y)
+
+
+            //Detectar diferencia
+            if (nivel_2 == false) {
+                if (x > 549 && x < 612 && y > 127 && y < 139 && diferencia_1 == false) {
+                    diferencias -= 1
+                    alert("Enhorabuena, encontraste una diferencia\n Diferencias restantes: " + diferencias)
+                    diferencia_1 = true
+                    tiempo += 5
+                } else if (x > 420 && x < 447 && y > 345 && y < 410 && diferencia_2 == false) {
+                    diferencias -= 1
+                    alert("Enhorabuena, encontraste una diferencia\n Diferencias restantes: " + diferencias)
+                    diferencia_2 = true
+                    tiempo += 5
+                }
+                else if (x > 683 && x < 698 && y > 10 && y < 27 && diferencia_3 == false) {
+                    diferencias -= 1
+                    alert("Enhorabuena, encontraste una diferencia\n Diferencias restantes: " + diferencias)
+                    diferencia_3 = true
+                    tiempo += 5
+                }
+                else if (x > 654 && x < 699 && y > 127 && y < 139 && diferencia_4 == false) {
+                    diferencias -= 1
+                    alert("Enhorabuena, encontraste una diferencia\n Diferencias restantes: " + diferencias)
+                    diferencia_4 = true
+                    tiempo += 5
+                }
+                if (diferencias == 0){
+                    tiempo = 30
+                    nivel_2 = true
+                    dibujar2()
+                    alert("Pasando a la segunda fase, se complicara un poco mas...\nDiferencias a encontrar: "+cont_dif_nueva)
+                }
+            } else if (nivel_2 == true) {
+                if (x > 498 && x < 515 && y > 314 && y < 335 && diferencia_nueva == false && nivel_2 == true) {
+                    cont_dif_nueva -= 1
+                    alert("Enhorabuena, encontrastela ultima diferencia")
+                    diferencia_nueva = true
+                    clearInterval(intervalo)
+                }
+            }
+        }) // Termina el bloque del clic
+
+        //bloque contador de tiempo
+        function cuenta_atras() {
+            $("#tiempo_restante").html(tiempo).css("color", tiempo <= 5 ? "red":"yellowgreen").css("fontSize", tiempo <=5 ? "2em":"1.5em")
+            tiempo--
+            if (tiempo < 0 && diferencias > 0) {
+                clearInterval(intervalo)
+                alert("Te quedaste sin tiempo, vuelve a intentarlo nuevamente")
+            }
+        }
+        let intervalo = setInterval(cuenta_atras, 1000)
+
+
+    </script>
+</body>
+
+</html>
